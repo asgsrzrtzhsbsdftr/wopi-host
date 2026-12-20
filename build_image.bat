@@ -1,0 +1,1 @@
+tar -cvf "C:\Users\Patrick\Documents\GitHub\wopi-host\image\wopi-host.tar" --exclude="image" --exclude=".git" --exclude="build_image.bat" *
