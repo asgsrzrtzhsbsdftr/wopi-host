@@ -4,50 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dokumente</title>
-<style>
-:root {
-  --bg: #f6f7f8;
-  --ink: #1c2024;
-  --muted: #5b6670;
-  --line: #d9dde1;
-  --accent: #1f5fbf;
-  --row-size: 1.25rem; /* Schriftgröße der Dateiliste (vorher 30px) */
-}
-[hidden] { display: none !important; }
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-h1 { margin: 0 0 1.25rem; font-size: 2rem; font-weight: 650; letter-spacing: -0.01em; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
-.bar label { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
-select, input[type=file] { font: inherit; max-width: 100%; }
-button.action {
-  font: inherit; padding: 0.35rem 0.9rem; border: 1px solid var(--accent); border-radius: 4px;
-  background: var(--accent); color: #fff; cursor: pointer;
-}
-button.action:hover { background: #184c98; }
-#status { min-height: 1.5rem; margin: 0.5rem 0 1rem; color: var(--muted); }
-table { width: 100%; border-collapse: collapse; }
-td { padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--line); font-size: var(--row-size); vertical-align: middle; }
-tr:last-child td { border-bottom: 1px solid var(--line); }
-td.name { overflow-wrap: anywhere; }
-td:not(.name) { white-space: nowrap; font-size: 1rem; }
-a { color: var(--accent); }
-button.icon { padding: 0.25rem; border: 0; background: none; cursor: pointer; color: var(--accent); font: inherit; }
-button.icon img { display: block; height: 30px; }
-:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 40rem) {
-  tr { display: flex; flex-wrap: wrap; gap: 0 1rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
-  td { border: 0 !important; padding: 0.15rem 0; }
-  td.name { flex-basis: 100%; }
-}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
@@ -57,122 +14,20 @@ button.icon img { display: block; height: 30px; }
     <label>Datei <input type="file" id="up"></label>
     <button type="button" class="action" id="uploadBtn">Hochladen</button>
   </div>
-  <div class="bar" id="newbox" hidden>
-    <label>Neu aus Vorlage <select id="tpl"></select></label>
-    <button type="button" class="action" id="newBtn">Anlegen</button>
+  <div class="bar">
+    <label>Neue Datei anlegen <select id="tpl" disabled></select></label>
+    <button type="button" class="action" id="newBtn" disabled>Anlegen</button>
   </div>
 
   <p id="status" role="status"></p>
   <p id="empty" hidden>Noch keine Dokumente. Wähle oben eine Datei aus und lade sie hoch.</p>
 
   <table>
-    <thead class="sr"><tr><th>Name</th><th>Bearbeiten</th><th>Herunterladen</th><th>Papierkorb</th></tr></thead>
+    <thead class="sr"><tr><th>Name</th><th>Bearbeiten</th><th>Herunterladen</th><th>Umbenennen</th><th>Papierkorb</th></tr></thead>
     <tbody id="files"></tbody>
   </table>
 </main>
 
-<script>
-const $ = (id) => document.getElementById(id);
-const say = (msg) => { $('status').textContent = msg; };
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-async function api(url, options) {
-  const r = await fetch(url, options);
-  if (!r.ok) {
-    const err = new Error(((await r.text()) || `HTTP ${r.status}`).trim());
-    err.status = r.status;
-    throw err;
-  }
-  return r;
-}
-
-// Dateinamen werden nur per textContent bzw. encodeURIComponent eingesetzt, nie als HTML.
-function row(name) {
-  const enc = encodeURIComponent(name);
-  const img = el('img', { src: 'images/delete.png', alt: '' });
-  const del = el('button', { type: 'button', className: 'icon', title: 'In den Papierkorb verschieben' }, img);
-  del.setAttribute('aria-label', `${name} in den Papierkorb verschieben`);
-  img.addEventListener('error', () => { del.textContent = 'Löschen'; });
-  del.addEventListener('click', () => remove(name));
-  return el('tr', {},
-    el('td', { className: 'name', textContent: name }),
-    el('td', {}, el('a', { href: `/edit/${enc}`, textContent: 'Bearbeiten' })),
-    el('td', {}, el('a', { href: `/download/${enc}`, textContent: 'Herunterladen' })),
-    el('td', {}, del));
-}
-
-async function load() {
-  try {
-    const files = await (await api('/listfiles')).json();
-    $('files').replaceChildren(...files.map(row));
-    $('empty').hidden = files.length > 0;
-  } catch (e) {
-    say(`Die Dateiliste konnte nicht geladen werden: ${e.message}`);
-  }
-}
-
-async function loadTemplates() {
-  try {
-    const list = await (await api('/templates')).json();
-    $('tpl').replaceChildren(...list.map((t) => el('option', { value: t, textContent: t })));
-    $('newbox').hidden = list.length === 0;
-  } catch {
-    $('newbox').hidden = true;
-  }
-}
-
-async function upload() {
-  const f = $('up').files[0];
-  if (!f) { say('Bitte zuerst eine Datei auswählen.'); return; }
-  const url = '/upload/' + encodeURIComponent(f.name);
-  const send = (u) => api(u, { method: 'POST', body: f });
-  try {
-    try {
-      await send(url);
-    } catch (e) {
-      if (e.status !== 409) throw e;
-      if (!confirm(`„${f.name}“ existiert bereits. Überschreiben?`)) { say('Hochladen abgebrochen.'); return; }
-      await send(url + '?overwrite=1');
-    }
-    $('up').value = '';
-    say(`„${f.name}“ wurde hochgeladen.`);
-  } catch (e) {
-    say(`Hochladen fehlgeschlagen: ${e.message}`);
-  }
-  load();
-}
-
-async function remove(name) {
-  try {
-    await api('/delete/' + encodeURIComponent(name), { method: 'POST' });
-    say(`„${name}“ liegt jetzt im Papierkorb.`);
-  } catch (e) {
-    say(`Verschieben in den Papierkorb fehlgeschlagen: ${e.message}`);
-  }
-  load();
-}
-
-async function createNew() {
-  const template = $('tpl').value;
-  if (!template) return;
-  try {
-    const { name } = await (await api('/new/' + encodeURIComponent(template), { method: 'POST' })).json();
-    say(`„${name}“ wurde angelegt.`);
-  } catch (e) {
-    say(`Anlegen fehlgeschlagen: ${e.message}`);
-  }
-  load();
-}
-
-$('uploadBtn').addEventListener('click', upload);
-$('newBtn').addEventListener('click', createNew);
-load();
-loadTemplates();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
