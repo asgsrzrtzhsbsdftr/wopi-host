@@ -1,10 +1,16 @@
 const $ = (id) => document.getElementById(id);
-const say = (msg) => { $('status').textContent = msg; };
-
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
   return node;
+}
+
+// Jede Meldung bekommt einen eigenen Kasten und bleibt, bis sie angeklickt wird.
+function say(msg) {
+  const toast = el('button', { type: 'button', className: 'toast', textContent: msg, title: 'Zum Schließen klicken' });
+  toast.addEventListener('click', () => toast.remove());
+  $('toasts').append(toast);
+  toast.scrollIntoView({ block: 'nearest' });
 }
 
 async function api(url, options) {
@@ -54,14 +60,19 @@ async function loadTemplates() {
   } catch {
     hint = 'Vorlagen nicht ladbar';
   }
-  const options = list.map((t) => el('option', { value: t, textContent: t }));
-  $('tpl').replaceChildren(...(options.length ? options : [el('option', { value: '', textContent: hint })]));
-  $('tpl').disabled = $('newBtn').disabled = list.length === 0;
+  const items = list.map((t) => {
+    const btn = el('button', { type: 'button', className: 'menu-item', textContent: t });
+    btn.addEventListener('click', () => { toggleMenu(false); createNew(t); });
+    return btn;
+  });
+  $('tpl').replaceChildren(...(items.length ? items : [el('p', { className: 'menu-title', textContent: hint })]));
 }
 
 async function upload() {
   const f = $('up').files[0];
-  if (!f) { say('Bitte zuerst eine Datei auswählen.'); return; }
+  if (!f) return;
+  // Sofort leeren, damit dieselbe Datei erneut gewählt werden kann
+  $('up').value = '';
   const url = '/upload/' + encodeURIComponent(f.name);
   const send = (u) => api(u, { method: 'POST', body: f });
   try {
@@ -72,7 +83,6 @@ async function upload() {
       if (!confirm(`„${f.name}“ existiert bereits. Überschreiben?`)) { say('Hochladen abgebrochen.'); return; }
       await send(url + '?overwrite=1');
     }
-    $('up').value = '';
     say(`„${f.name}“ wurde hochgeladen.`);
   } catch (e) {
     say(`Hochladen fehlgeschlagen: ${e.message}`);
@@ -107,9 +117,7 @@ async function rename(name) {
   load();
 }
 
-async function createNew() {
-  const template = $('tpl').value;
-  if (!template) return;
+async function createNew(template) {
   try {
     const { name } = await (await api('/new/' + encodeURIComponent(template), { method: 'POST' })).json();
     say(`„${name}“ wurde angelegt.`);
@@ -119,7 +127,18 @@ async function createNew() {
   load();
 }
 
-$('uploadBtn').addEventListener('click', upload);
-$('newBtn').addEventListener('click', createNew);
+function toggleMenu(open) {
+  $('fabMenu').hidden = !open;
+  $('fabBtn').setAttribute('aria-expanded', String(open));
+}
+
+$('fabBtn').addEventListener('click', () => toggleMenu($('fabMenu').hidden));
+$('uploadBtn').addEventListener('click', () => { toggleMenu(false); $('up').click(); });
+$('up').addEventListener('change', upload);
+// Klick daneben oder Escape schließt das Menü
+document.addEventListener('click', (e) => { if (!$('fab').contains(e.target)) toggleMenu(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('fabMenu').hidden) { toggleMenu(false); $('fabBtn').focus(); }
+});
 load();
 loadTemplates();

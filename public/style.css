@@ -42,3 +42,39 @@ button.link { font-size: 1rem; text-decoration: underline; }
   td { border: 0 !important; padding: 0.15rem 0; }
   td.name { flex-basis: 100%; }
 }
+/* Plus-Menü und Meldungen: ans Ende von style.css anhängen */
+body { padding-bottom: 6rem; }
+
+#fab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 20;
+  display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
+
+#fabBtn { width: 3.5rem; height: 3.5rem; padding: 0; border: 0; border-radius: 50%;
+  background: CanvasText; color: Canvas; font-size: 2rem; line-height: 1; cursor: pointer;
+  box-shadow: 0 3px 10px rgb(0 0 0 / .3); transition: transform .15s; }
+#fabBtn[aria-expanded="true"] { transform: rotate(45deg); }
+
+#fabMenu { display: flex; flex-direction: column; min-width: 15rem;
+  max-width: calc(100vw - 2.5rem); max-height: calc(100vh - 7rem); overflow-y: auto;
+  padding: .4rem; border: 1px solid GrayText; border-radius: 8px;
+  background: Canvas; color: CanvasText; box-shadow: 0 6px 20px rgb(0 0 0 / .2);
+  animation: hoch .15s ease-out; }
+#fabMenu[hidden] { display: none; }
+#tpl { display: flex; flex-direction: column; }
+@keyframes hoch { from { opacity: 0; transform: translateY(1rem); } }
+
+.menu-item { flex-shrink: 0; padding: .65rem .75rem; border: 0; border-radius: 4px;
+  background: transparent; color: inherit; font: inherit; text-align: left;
+  overflow-wrap: anywhere; cursor: pointer; }
+.menu-item:hover, .menu-item:focus-visible { background: rgb(128 128 128 / .18); }
+.menu-title { margin: .4rem 0 0; padding: .5rem .75rem .25rem; border-top: 1px solid GrayText;
+  font-size: .85rem; opacity: .75; }
+
+#toasts { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 10;
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5rem;
+  max-width: min(22rem, calc(100vw - 6.5rem)); max-height: 50vh; overflow-y: auto; }
+.toast { flex-shrink: 0; max-width: 100%; padding: .75rem 1rem; border: 1px solid GrayText;
+  border-radius: 6px; background: Canvas; color: CanvasText; font: inherit; text-align: left;
+  overflow-wrap: anywhere; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { #fabMenu { animation: none; } #fabBtn { transition: none; } }
+

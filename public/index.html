@@ -10,23 +10,26 @@
 <main>
   <h1>Dokumente</h1>
 
-  <div class="bar">
-    <label>Datei <input type="file" id="up"></label>
-    <button type="button" class="action" id="uploadBtn">Hochladen</button>
-  </div>
-  <div class="bar">
-    <label>Neue Datei anlegen <select id="tpl" disabled></select></label>
-    <button type="button" class="action" id="newBtn" disabled>Anlegen</button>
-  </div>
-
-  <p id="status" role="status"></p>
-  <p id="empty" hidden>Noch keine Dokumente. Wähle oben eine Datei aus und lade sie hoch.</p>
+  <p id="empty" hidden>Noch keine Dokumente. Über das Plus unten rechts kannst du eine hochladen oder neu anlegen.</p>
 
   <table>
     <thead class="sr"><tr><th>Name</th><th>Bearbeiten</th><th>Herunterladen</th><th>Umbenennen</th><th>Papierkorb</th></tr></thead>
     <tbody id="files"></tbody>
   </table>
 </main>
+
+<input type="file" id="up" hidden>
+
+<div id="fab">
+  <div id="fabMenu" hidden>
+    <button type="button" class="menu-item" id="uploadBtn">Datei hochladen …</button>
+    <p class="menu-title">Neu aus Vorlage</p>
+    <div id="tpl"></div>
+  </div>
+  <button type="button" id="fabBtn" aria-label="Datei hinzufügen" aria-expanded="false" aria-controls="fabMenu">+</button>
+</div>
+
+<div id="toasts" role="status"></div>
 
 <script src="app.js"></script>
 </body>
