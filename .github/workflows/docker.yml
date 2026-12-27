@@ -3,27 +3,9 @@ name: Docker Image
 on:
   push:
     branches: [main]
-    tags: ['v*.*.*']
 
 jobs:
-  release:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-      issues: write
-    outputs:
-      tag: ${{ steps.rp.outputs.tag_name }}
-    steps:
-      - id: rp
-        uses: googleapis/release-please-action@v5
-        with:
-          release-type: simple
-
   build:
-    needs: release
-    if: ${{ !cancelled() && needs.release.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,10 +26,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=semver,pattern={{version}},value=${{ needs.release.outputs.tag }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.tag }}
-            type=raw,value=edge,enable={{is_default_branch}}
-            type=sha
+            type=raw,value=1.0.${{ github.run_number }}
+            type=raw,value=latest
 
       - uses: docker/build-push-action@v7
         with:
