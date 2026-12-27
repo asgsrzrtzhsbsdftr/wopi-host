@@ -231,9 +231,9 @@ app.get('/edit/:name', action((req) => `Öffnen von „${req.params.name}“ in 
 <style>
 html,body{margin:0;height:100%}
 iframe{display:block;border:0;width:100%;height:100%}
-#back{position:fixed;top:0;left:0;z-index:1;width:48px;height:40px;
+#back{position:fixed;top:0;left:0;z-index:1;width:34px;height:34px;
   display:flex;align-items:center;justify-content:center;
-  background:#fff;color:#1c2024;font:24px/1 system-ui,sans-serif;text-decoration:none}
+  background:#fff;color:#1c2024;font:1rem system-ui,sans-serif;text-decoration:none}
 #back:hover{background:#e8eaed}
 #back:focus-visible{outline:3px solid #f2a900;outline-offset:-3px}
 </style></head><body>
