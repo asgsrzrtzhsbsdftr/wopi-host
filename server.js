@@ -222,7 +222,7 @@ app.get('/edit/:name', action((req) => `Öffnen von „${req.params.name}“ in 
 
     // vector=true: Collabora zeichnet das Dokument im Browser statt mit Server-Kacheln (experimentell)
     const baseUrl = result['app-url'];
-    const appUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}vector=true`;
+    const appUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}`;
     const form = result['form-parameters'] || {};
     const inputs = Object.entries(form)
       .map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('');
